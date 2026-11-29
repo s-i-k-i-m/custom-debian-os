@@ -1,0 +1,90 @@
+#!/bin/sh
+# ============================================================
+# Hook: Post-Install Optimization
+# Runs inside the chroot during build (after packages installed)
+# ============================================================
+
+set -e
+
+echo "[HOOK] Running post-install optimization..."
+
+# --- Remove unnecessary packages ---
+apt-get -y purge --auto-remove \
+    eject \
+    laptop-detect \
+    tasksel \
+    tasksel-data \
+    manpages \
+    2>/dev/null || true
+
+# --- Remove locales (keep only en and fa) ---
+find /usr/share/locale -maxdepth 1 -type d ! -name 'en' ! -name 'en_US' ! -name 'fa' ! -name 'fa_IR' ! -name 'locale.alias' -exec rm -rf {} + 2>/dev/null || true
+
+# --- Remove man pages for other languages ---
+find /usr/share/man -maxdepth 1 -type d ! -name 'man1' ! -name 'man2' ! -name 'man3' ! -name 'man4' ! -name 'man5' ! -name 'man6' ! -name 'man7' ! -name 'man8' ! -name 'man9' -exec rm -rf {} + 2>/dev/null || true
+
+# --- Optimize journal size ---
+mkdir -p /etc/systemd/journald.conf.d
+cat > /etc/systemd/journald.conf.d/size.conf << 'JOURNALD_EOF'
+[Journal]
+SystemMaxUse=50M
+SystemMaxFileSize=10M
+RuntimeMaxUse=20M
+JOURNALD_EOF
+
+# --- Configure swappiness ---
+echo "vm.swappiness=10" >> /etc/sysctl.d/99-custom-os.conf
+echo "vm.vfs_cache_pressure=50" >> /etc/sysctl.d/99-custom-os.conf
+
+# --- Enable TCP BBR ---
+cat >> /etc/sysctl.d/99-custom-os.conf << 'SYSCTL_EOF'
+net.core.default_qdisc=fq
+net.ipv4.tcp_congestion_control=bbr
+SYSCTL_EOF
+
+# --- Preload common libraries ---
+echo "/usr/lib/x86_64-linux-gnu" >> /etc/ld.so.conf.d/local.conf
+ldconfig
+
+# --- Create update script ---
+cat > /usr/local/bin/custom-os-update << 'UPDATE_EOF'
+#!/bin/bash
+echo "Updating Custom OS..."
+apt-get update
+apt-get -y upgrade
+apt-get -y dist-upgrade
+apt-get -y autoremove --purge
+apt-get clean
+echo "Update complete!"
+UPDATE_EOF
+chmod +x /usr/local/bin/custom-os-update
+
+# --- Create system info script ---
+cat > /usr/local/bin/custom-os-info << 'INFO_EOF'
+#!/bin/bash
+echo ""
+echo "╔══════════════════════════════════════════╗"
+echo "║          Custom OS - System Info         ║"
+echo "╚══════════════════════════════════════════╝"
+echo ""
+echo "  OS:      $(grep PRETTY_NAME /etc/os-release | cut -d'"' -f2)"
+echo "  Kernel:  $(uname -r)"
+echo "  Uptime:  $(uptime -p)"
+echo "  CPU:     $(grep -m1 'model name' /proc/cpuinfo | cut -d':' -f2 | xargs)"
+echo "  Memory:  $(free -h | awk '/^Mem:/ {print $2 " total, " $7 " available"}')"
+echo "  Disk:    $(df -h / | awk 'NR==2 {print $2 " total, " $4 " free"}')"
+echo "  IP:      $(hostname -I | awk '{print $1}')"
+echo ""
+INFO_EOF
+chmod +x /usr/local/bin/custom-os-info
+
+# --- Final cleanup ---
+apt-get clean
+rm -rf /var/lib/apt/lists/*
+rm -rf /var/cache/apt/*
+rm -rf /tmp/*
+rm -rf /var/tmp/*
+find /var/log -type f -name '*.log' -delete 2>/dev/null || true
+find /var/log -type f -name '*.gz' -delete 2>/dev/null || true
+
+echo "[HOOK] Post-install optimization done."

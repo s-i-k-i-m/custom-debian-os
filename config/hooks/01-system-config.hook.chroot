@@ -1,0 +1,111 @@
+#!/bin/sh
+# ============================================================
+# Hook: System Configuration
+# Runs inside the chroot during build
+# ============================================================
+
+set -e
+
+echo "[HOOK] Configuring system..."
+
+# --- Set hostname ---
+echo "custom-os" > /etc/hostname
+
+# --- Configure hosts file ---
+cat > /etc/hosts << 'HOSTS_EOF'
+127.0.0.1   localhost
+127.0.1.1   custom-os
+
+# The following lines are desirable for IPv6 capable hosts
+::1     localhost ip6-localhost ip6-loopback
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters
+HOSTS_EOF
+
+# --- Generate locales ---
+cat > /etc/locale.gen << 'LOCALE_EOF'
+en_US.UTF-8 UTF-8
+fa_IR.UTF-8 UTF-8
+LOCALE_EOF
+
+locale-gen
+echo "LANG=en_US.UTF-8" > /etc/default/locale
+
+# --- Set timezone ---
+echo "Asia/Tehran" > /etc/timezone
+ln -sf /usr/share/zoneinfo/Asia/Tehran /etc/localtime
+
+# --- Configure keyboard ---
+cat > /etc/default/keyboard << 'KBD_EOF'
+XKBMODEL="pc105"
+XKBLAYOUT="us,ir"
+XKBVARIANT=","
+XKBOPTIONS="grp:alt_shift_toggle"
+BACKSPACE="guess"
+KBD_EOF
+
+# --- Create default user ---
+USERNAME="user"
+PASSWORD="user"
+
+useradd -m -s /bin/bash "$USERNAME"
+echo "${USERNAME}:${PASSWORD}" | chpasswd
+usermod -aG sudo,adm,cdrom,dip,plugdev,lpadmin,sambashare "$USERNAME"
+
+# --- Configure sudo (passwordless for sudo group during dev) ---
+echo "%sudo ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/custom-os
+chmod 440 /etc/sudoers.d/custom-os
+
+# --- Set root password ---
+echo "root:root" | chpasswd
+
+# --- Configure SSH (disabled by default, enabled on demand) ---
+systemctl disable ssh 2>/dev/null || true
+sed -i 's/#PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+sed -i 's/#PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config
+
+# --- Enable services ---
+systemctl enable NetworkManager 2>/dev/null || true
+systemctl enable lightdm 2>/dev/null || true
+systemctl enable ufw 2>/dev/null || true
+
+# --- Configure UFW ---
+ufw default deny incoming
+ufw default allow outgoing
+ufw allow ssh 2>/dev/null || true
+echo "y" | ufw enable 2>/dev/null || true
+
+# --- Configure fstab ---
+cat > /etc/fstab << 'FSTAB_EOF'
+# Custom OS - fstab
+proc        /proc        proc    defaults              0 0
+sysfs       /sys         sysfs   defaults              0 0
+devtmpfs    /dev         devtmpfs defaults             0 0
+devpts      /dev/pts     devpts  gid=5,mode=620        0 0
+tmpfs       /tmp         tmpfs   defaults,nodev,nosuid 0 0
+FSTAB_EOF
+
+# --- Create motd (Message of the Day) ---
+cat > /etc/motd << 'MOTD_EOF'
+
+   ____           _              _____   
+  / ___|   _ ___| |_ ___ _ _  | ____|  
+ | |  | | | / __| __/ _ \ '__|  |  _|    
+ | |__| |_| \__ \ ||  __/ |     | |___   
+  \____\__,_|___/\__\___|_|     |_____|  
+
+  Welcome to Custom OS (Debian-based)
+  
+MOTD_EOF
+
+# --- Disable unnecessary services ---
+systemctl disable ModemManager 2>/dev/null || true
+systemctl disable avahi-daemon 2>/dev/null || true
+
+# --- Clean up ---
+apt-get clean
+rm -rf /var/lib/apt/lists/*
+rm -rf /tmp/*
+rm -rf /var/tmp/*
+
+echo "[HOOK] System configuration done."

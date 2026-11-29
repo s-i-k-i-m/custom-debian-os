@@ -1,0 +1,189 @@
+# Package Lists for Custom Debian OS
+# Format: one package per line, comments start with #
+
+# ===== Core System =====
+linux-image-amd64
+linux-headers-amd64
+initramfs-tools
+firmware-linux
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-amd-graphics
+firmware-intel-sound
+firmware-qat
+intel-microcode
+amd64-microcode
+
+# ===== Boot & Init =====
+grub-pc-bin
+grub-efi-amd64-bin
+efibootmgr
+os-prober
+
+# ===== Filesystems & Storage =====
+btrfs-progs
+e2fsprogs
+ntfs-3g
+exfatprogs
+f2fs-tools
+dosfstools
+lvm2
+cryptsetup
+smartmontools
+hdparm
+udisks2
+
+# ===== Networking =====
+network-manager
+network-manager-gnome
+wpasupplicant
+iptables
+nftables
+curl
+wget
+openssh-client
+openssh-server
+net-tools
+iproute2
+bind9-dnsutils
+traceroute
+tcpdump
+wireless-tools
+rfkill
+bluez
+bluez-tools
+
+# ===== Package Management =====
+apt
+apt-utils
+software-properties-common
+gnupg
+gpgv
+ca-certificates
+# snapd (install manually after if needed)
+
+# ===== Desktop Environment =====
+task-xfce-desktop
+lightdm
+lightdm-gtk-greeter
+
+# ===== System Utilities =====
+sudo
+bash-completion
+htop
+btop
+neofetch
+tree
+file
+less
+nano
+vim
+tmux
+git
+rsync
+unzip
+zip
+p7zip-full
+xarchiver
+gnome-disk-utility
+gparted
+baobab
+gnome-system-monitor
+gnome-terminal
+xfce4-terminal
+thunar
+thunar-archive-plugin
+thunar-volman
+file-roller
+
+# ===== Multimedia =====
+ffmpeg
+gstreamer1.0-plugins-base
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+gstreamer1.0-plugins-ugly
+gstreamer1.0-libav
+vlc
+pulseaudio
+pavucontrol
+alsa-utils
+sox
+
+# ===== Graphics =====
+mesa-utils
+xorg
+xserver-xorg
+xserver-xorg-video-all
+xserver-xorg-video-intel
+xserver-xorg-video-amdgpu
+xserver-xorg-video-nouveau
+xserver-xorg-input-all
+gimp
+inkscape
+eog
+geeqie
+
+# ===== Internet =====
+firefox-esr
+thunderbird
+transmission-gtk
+filezilla
+
+# ===== Office =====
+libreoffice
+evince
+# ocrfeeder (may not be in all Debian versions)
+
+# ===== Development =====
+gcc
+g++
+make
+cmake
+pkg-config
+python3
+python3-pip
+python3-venv
+python3-dev
+golang-go
+rustc
+cargo
+default-jdk
+# code (VS Code - not in Debian repos, install manually after)
+
+# ===== Security =====
+ufw
+fail2ban
+clamav
+clamtk
+keepassxc
+gnome-keyring
+seahorse
+
+# ===== Fonts =====
+fonts-noto
+fonts-noto-cjk
+fonts-noto-cjk-extra
+fonts-noto-color-emoji
+fonts-noto-mono
+fonts-dejavu
+fonts-liberation
+fonts-roboto
+fontconfig
+
+# ===== Localization =====
+locales
+console-setup
+keyboard-configuration
+tzdata
+
+# ===== Misc =====
+man-db
+manpages-dev
+info
+bc
+jq
+# csvkit (install via pip if needed)
+# sl (steam locomotive - fun but unnecessary)
+# cowsay (fun, install manually if needed)
+# fortunes-mod (fun, install manually if needed)

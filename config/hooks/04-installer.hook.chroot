@@ -1,0 +1,64 @@
+#!/bin/sh
+# ============================================================
+# Hook: Install Custom OS to disk (calamares-style)
+# This creates a simple installer accessible from Live mode
+# ============================================================
+
+set -e
+
+echo "[HOOK] Setting up installer..."
+
+# --- Create live user ---
+useradd -m -s /bin/bash live 2>/dev/null || true
+echo "live:live" | chpasswd
+usermod -aG sudo,adm,cdrom,dip,plugdev live
+
+# --- Configure autologin for live session ---
+mkdir -p /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/10-autologin.conf << 'AUTOLOGIN_EOF'
+[Seat:*]
+autologin-user=live
+autologin-user-timeout=0
+AUTOLOGIN_EOF
+
+# --- Create install launcher script ---
+cat > /usr/local/bin/install-custom-os << 'INSTALL_EOF'
+#!/bin/bash
+# Custom OS Installer - GUI wrapper for debian-installer
+# This is a placeholder - replace with calamares or custom installer
+
+TITLE="Custom OS Installer"
+
+if [ "$EUID" -ne 0 ]; then
+    exec sudo -E "$0" "$@"
+fi
+
+dialog --title "$TITLE" --yesno "This will install Custom OS to your disk.\n\nAll data on the selected disk will be erased.\n\nContinue?" 10 50
+if [ $? -ne 0 ]; then
+    clear
+    echo "Installation cancelled."
+    exit 0
+fi
+
+clear
+echo "Starting installation..."
+echo "This is a placeholder installer."
+echo "Replace with calamares or custom installation logic."
+INSTALL_EOF
+chmod +x /usr/local/bin/install-custom-os
+
+# --- Create desktop shortcut for installer ---
+mkdir -p /etc/skel/Desktop
+cat > /etc/skel/Desktop/install-custom-os.desktop << 'DESKTOP_EOF'
+[Desktop Entry]
+Type=Application
+Name=Install Custom OS
+Comment=Install Custom OS to your hard disk
+Exec=sudo /usr/local/bin/install-custom-os
+Icon=system-software-install
+Terminal=true
+Categories=System;
+DESKTOP_EOF
+chmod +x /etc/skel/Desktop/install-custom-os.desktop
+
+echo "[HOOK] Installer setup done."

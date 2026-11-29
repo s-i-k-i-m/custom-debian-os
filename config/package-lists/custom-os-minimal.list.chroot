@@ -1,0 +1,65 @@
+# Minimal Package List — Fast Build
+# Only essential packages for a bootable XFCE desktop
+
+# ===== Core System =====
+linux-image-amd64
+firmware-linux
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-amd-graphics
+firmware-intel-sound
+intel-microcode
+amd64-microcode
+initramfs-tools
+
+# ===== Boot =====
+grub-pc-bin
+grub-efi-amd64-bin
+
+# ===== Filesystems =====
+e2fsprogs
+dosfstools
+ntfs-3g
+
+# ===== Networking =====
+network-manager
+network-manager-gnome
+wpasupplicant
+curl
+wget
+openssh-client
+iproute2
+
+# ===== Desktop (minimal XFCE) =====
+xfce4
+xfce4-terminal
+lightdm
+xorg
+xserver-xorg
+xserver-xorg-video-all
+xserver-xorg-input-all
+mesa-utils
+
+# ===== Essential Tools =====
+sudo
+bash-completion
+nano
+htop
+git
+file
+less
+gnome-terminal
+thunar
+eog
+
+# ===== Fonts =====
+fonts-noto
+fonts-dejavu
+fontconfig
+
+# ===== Localization =====
+locales
+console-setup
+keyboard-configuration
+tzdata
